@@ -97,27 +97,34 @@ const browserConfig = {
 };
 
 /**
- * CLI bundle
+ * CLI bundles
  */
-const cliConfig = {
-  input: "bin/puz2pdf.js",
-  output: {
-    file: "dist/puz2pdf.mjs",
-    format: "es",
-    sourcemap: true,
-    inlineDynamicImports: true,
-    banner: "#!/usr/bin/env node",
-    strict: false                // don’t prepend "use strict"; keeps shebang at top
-  },
-  plugins: [
-    updateVersionPlugin,
-    resolve({ preferBuiltins: true }),
-    commonjs(),
-    json(),
-    terser()
-  ],
-  external: []
-};
+function makeCliConfig(input, file) {
+  return {
+    input,
+    output: {
+      file,
+      format: "es",
+      sourcemap: true,
+      inlineDynamicImports: true,
+      banner: "#!/usr/bin/env node",
+      strict: false                // don’t prepend "use strict"; keeps shebang at top
+    },
+    plugins: [
+      updateVersionPlugin,
+      resolve({ preferBuiltins: true }),
+      commonjs(),
+      json(),
+      terser()
+    ],
+    external: []
+  };
+}
+
+const cliConfigs = [
+  makeCliConfig("bin/puz2pdf.js", "dist/puz2pdf.mjs"),
+  makeCliConfig("bin/xwconvert.js", "dist/xwconvert.mjs")
+];
 
 /**
  * Export conditionally
@@ -129,7 +136,7 @@ if (!buildTarget || buildTarget === "browser") {
 }
 
 if (!buildTarget || buildTarget === "cli") {
-  configs.push(cliConfig);
+  configs.push(...cliConfigs);
 }
 
 export default configs;
