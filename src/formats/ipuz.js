@@ -189,6 +189,7 @@ export function xw_read_ipuz(inputData) {
   titles.forEach(title => {
     const isGroupFake = isAllFake || fakeGroups.has(title);
     const thisClues = [];
+    let groupProvidedCells = false;
     const lowerTitle = title.toLowerCase();
     const isAcross = lowerTitle.includes('across');
     const isDown = lowerTitle.includes('down');
@@ -213,6 +214,7 @@ export function xw_read_ipuz(inputData) {
 
       let thisCells = null;
       if (clue.cells && clue.cells.length) {
+        groupProvidedCells = true;
         thisCells = clue.cells.map(c => [c[0] - offset, c[1] - offset]);
       } else if (isAcross && acrossEntries[number]) {
         thisCells = acrossEntries[number].cells;
@@ -261,7 +263,7 @@ export function xw_read_ipuz(inputData) {
     }
     clues.push(clueGroup);
 
-    if (!isGroupFake && !rollAllFromGrid && !data.words) {
+    if (!groupProvidedCells && !isGroupFake && !data.words) {
       if (isAcross) {
         Object.keys(acrossEntries).forEach(num => {
           if (!cluedAcrossNumbers.has(num.toString())) {
