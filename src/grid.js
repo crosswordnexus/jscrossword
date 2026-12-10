@@ -83,7 +83,7 @@ export class xwGrid {
       let thisNum = null;
       for (let x = 0; x < this.width; x++) {
         if (this.startAcrossWord(x, y)) {
-          thisNum = this.numbers[y][x];
+          thisNum = this.cellAt(x, y).number || this.numbers[y][x];
           if (thisNum) acrossEntries[thisNum] = { word: "", cells: [] };
         }
         if (!this.isBlack(x, y) && thisNum) {
@@ -105,7 +105,7 @@ export class xwGrid {
       let thisNum = null;
       for (let y = 0; y < this.height; y++) {
         if (this.startDownWord(x, y)) {
-          thisNum = this.numbers[y][x];
+          thisNum = this.cellAt(x, y).number || this.numbers[y][x];
           if (thisNum) downEntries[thisNum] = { word: "", cells: [] };
         }
         if (!this.isBlack(x, y) && thisNum) {
