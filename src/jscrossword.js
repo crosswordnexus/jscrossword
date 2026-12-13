@@ -69,12 +69,15 @@ export default class JSCrossword {
   // Allow limited formatting tags for clues
   const purifierOptions = {
     ALLOWED_TAGS: ["i", "b", "sup", "sub", "span"],
-    ALLOWED_ATTR: ["class", "style"],
+    ALLOWED_ATTR: ["class"],
   };
 
   this.clues.forEach(clueList => {
     clueList.title = cleanText(clueList.title || "");
     clueList.clue.forEach(c => {
+      if (c.number != null) {
+        c.number = cleanText(String(c.number));
+      }
       c.text = DOMPurify.sanitize(c.text || "", purifierOptions);
     });
   });
