@@ -124,12 +124,14 @@ export function xw_read_jpz(data) {
     if (split_x.length > 1) {
       const [x_from, x_to] = split_x.map(Number);
       const y1 = Number(split_y[0]);
+      if (Math.abs(x_to - x_from) > 500) throw new Error("Word cell range exceeds maximum grid size");
       for (let k = x_from; x_from < x_to ? k <= x_to : k >= x_to; x_from < x_to ? k++ : k--) {
         word_cells.push([k - 1, y1 - 1]);
       }
     } else if (split_y.length > 1) {
       const [y_from, y_to] = split_y.map(Number);
       const x1 = Number(split_x[0]);
+      if (Math.abs(y_to - y_from) > 500) throw new Error("Word cell range exceeds maximum grid size");
       for (let k = y_from; y_from < y_to ? k <= y_to : k >= y_to; y_from < y_to ? k++ : k--) {
         word_cells.push([x1 - 1, k - 1]);
       }

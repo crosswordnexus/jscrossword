@@ -50,6 +50,9 @@ export function xw_read_ipuz(inputData) {
   const EMPTY = data.empty || '0';
   const height = data?.dimensions?.height || 0;
   const width = data?.dimensions?.width || 0;
+  if (!Number.isInteger(height) || !Number.isInteger(width) || height < 0 || width < 0 || height > 500 || width > 500) {
+    throw new Error(`Invalid iPUZ grid dimensions: ${width}x${height}`);
+  }
 
   const metadata = {
     title: data.title || '',
@@ -456,7 +459,7 @@ export function xw_write_ipuz(metadata, cells, words, clues) {
   j.puzzle = puzzle;
   j.solution = solution;
 
-  const ipuz_clues = {};
+  const ipuz_clues = Object.create(null);
   const fakecluegroups = [];
   for (const clueList of clues) {
     ipuz_clues[clueList.title] = [];

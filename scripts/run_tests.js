@@ -32,14 +32,18 @@ async function runTests() {
       const pdf = await jscrossword_to_pdf(xw);
       fs.writeFileSync(outPdfPath, Buffer.from(pdf.output("arraybuffer")));
 
-      // JPZ generation
-      const jpzString = xw.toJPZString();
-      fs.writeFileSync(outJpzPath, jpzString, "utf8");
+      // JPZ generation (Rows Garden puzzles have no rectangular grid for JPZ)
+      if (xw.metadata?.crossword_type !== "rowsgarden") {
+        const jpzString = xw.toJPZString();
+        fs.writeFileSync(outJpzPath, jpzString, "utf8");
 
-      // Verify that the generated JPZ can be re-parsed successfully
-      JSCrossword.fromData(new TextEncoder().encode(jpzString));
-      
-      console.log(`  ✅ Success -> ${outPdfPath} and ${outJpzPath}`);
+        // Verify that the generated JPZ can be re-parsed successfully
+        JSCrossword.fromData(new TextEncoder().encode(jpzString));
+
+        console.log(`  ✅ Success -> ${outPdfPath} and ${outJpzPath}`);
+      } else {
+        console.log(`  ✅ Success -> ${outPdfPath} (skipped JPZ for rowsgarden)`);
+      }
       passed++;
     } catch (err) {
       console.error(`  ❌ Failed: ${file}`);

@@ -69,7 +69,7 @@ export function xw_read_xd(inputData) {
     crossword_type: "crossword"
   };
 
-  const rebus = {};
+  const rebus = Object.create(null);
   let gridLines = [];
   let clueSections = [];
 
