@@ -61,6 +61,9 @@ function parseClueMarkup(clue) {
   const clean_clue = safeHtmlText(clue);
   const split_clue = traverseTree(htmlDoc);
   const parsed = { clean_clue, split_clue };
+  if (clueParseCache.size >= 500) {
+    clueParseCache.delete(clueParseCache.keys().next().value);
+  }
   clueParseCache.set(clue, parsed);
   return parsed;
 }
@@ -177,7 +180,7 @@ async function fetchAsDataURL(url, mime = "image/png") {
 }
 
 async function preloadEmojiImages(charList) {
-  const twemojiBase = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72/";
+  const twemojiBase = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/";
   const uniqueEmoji = [...new Set(charList.filter(c => emojiRx.test(c)))];
 
   const tasks = [];
@@ -187,7 +190,12 @@ async function preloadEmojiImages(charList) {
     const url = `${twemojiBase}${codepoint}.png`;
     tasks.push(
       fetchAsDataURL(url, "image/png")
-        .then(dataUrl => emojiImageCache.set(emoji, dataUrl))
+        .then(dataUrl => {
+          if (emojiImageCache.size >= 500) {
+            emojiImageCache.delete(emojiImageCache.keys().next().value);
+          }
+          emojiImageCache.set(emoji, dataUrl);
+        })
         .catch(err => console.warn(`Could not load emoji ${emoji}:`, err))
     );
   }
