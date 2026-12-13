@@ -66,6 +66,18 @@ export default class JSCrossword {
   if (md.intro) md.intro = cleanText(md.intro);
   if (md.completion_message) md.completion_message = cleanText(md.completion_message);
 
+  // Only allow safe raster data:image/*;base64,... URIs (no remote URLs or SVG)
+  const cleanImageUrl = url => {
+    if (typeof url !== "string") return null;
+    const trimmed = url.trim();
+    return /^data:image\/(png|jpeg|jpg|gif|webp|bmp);base64,[A-Za-z0-9+/=\s]+$/i.test(trimmed)
+      ? trimmed
+      : null;
+  };
+  if (md.image != null) {
+    md.image = cleanImageUrl(md.image);
+  }
+
   // Allow limited formatting tags for clues
   const purifierOptions = {
     ALLOWED_TAGS: ["i", "b", "sup", "sub", "span"],
@@ -80,6 +92,27 @@ export default class JSCrossword {
       }
       c.text = DOMPurify.sanitize(c.text || "", purifierOptions);
     });
+  });
+
+  const cellTextFields = [
+    "number",
+    "top_right_number",
+    "letter",
+    "solution",
+    "value",
+    "background-color",
+    "background-shape",
+  ];
+  this.cells.forEach(cell => {
+    if (!cell || typeof cell !== "object") return;
+    for (const field of cellTextFields) {
+      if (cell[field] != null) {
+        cell[field] = cleanText(String(cell[field]));
+      }
+    }
+    if (cell.image != null) {
+      cell.image = cleanImageUrl(cell.image);
+    }
   });
 }
 
