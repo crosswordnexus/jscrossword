@@ -36,7 +36,7 @@ export function xw_read_cfp(data) {
       .map(Number)
   );
 
-  const rebusObj = {};
+  const rebusObj = Object.create(null);
   const rebusNodes = root.getElementsByTagName("REBUS");
   for (let i = 0; i < rebusNodes.length; i++) {
     const r = rebusNodes[i];

@@ -459,7 +459,7 @@ export function xw_write_ipuz(metadata, cells, words, clues) {
   j.puzzle = puzzle;
   j.solution = solution;
 
-  const ipuz_clues = {};
+  const ipuz_clues = Object.create(null);
   const fakecluegroups = [];
   for (const clueList of clues) {
     ipuz_clues[clueList.title] = [];
