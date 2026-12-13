@@ -50,6 +50,9 @@ export function xw_read_ipuz(inputData) {
   const EMPTY = data.empty || '0';
   const height = data?.dimensions?.height || 0;
   const width = data?.dimensions?.width || 0;
+  if (!Number.isInteger(height) || !Number.isInteger(width) || height < 0 || width < 0 || height > 500 || width > 500) {
+    throw new Error(`Invalid iPUZ grid dimensions: ${width}x${height}`);
+  }
 
   const metadata = {
     title: data.title || '',

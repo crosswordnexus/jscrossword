@@ -129,6 +129,9 @@ export default class JSCrossword {
   /** Create a solution array **/
   create_solution_array() {
     const { height: h, width: w } = this.metadata;
+    if (!Number.isInteger(h) || !Number.isInteger(w) || h < 0 || w < 0 || h > 500 || w > 500) {
+      throw new Error(`Invalid grid dimensions: ${w}x${h}`);
+    }
     const solutionArray = Array.from({ length: h }, () =>
       Array.from({ length: w }, () => false)
     );
