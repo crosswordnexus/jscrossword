@@ -1,5 +1,4 @@
 import jsPDF from "jspdf/dist/jspdf.es.min.js";
-import twemoji from "twemoji";
 import { DOMParserImpl } from "../lib/xmlparser.js";
 import { symbolImages } from "./symbol_images.js";
 
@@ -179,6 +178,16 @@ async function fetchAsDataURL(url, mime = "image/png") {
   }
 }
 
+function emojiToCodePoint(emoji) {
+  const hasZwj = emoji.includes("\u200d");
+  const codePoints = [];
+  for (const ch of emoji) {
+    if (!hasZwj && ch === "\ufe0f") continue;
+    codePoints.push(ch.codePointAt(0).toString(16));
+  }
+  return codePoints.join("-");
+}
+
 async function preloadEmojiImages(charList) {
   const twemojiBase = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/";
   const uniqueEmoji = [...new Set(charList.filter(c => emojiRx.test(c)))];
@@ -186,7 +195,7 @@ async function preloadEmojiImages(charList) {
   const tasks = [];
   for (const emoji of uniqueEmoji) {
     if (emojiImageCache.has(emoji)) continue;
-    const codepoint = twemoji.convert.toCodePoint(emoji);
+    const codepoint = emojiToCodePoint(emoji);
     const url = `${twemojiBase}${codepoint}.png`;
     tasks.push(
       fetchAsDataURL(url, "image/png")
